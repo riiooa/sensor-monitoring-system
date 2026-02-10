@@ -1,0 +1,16 @@
+"sensor_id","sensor_name","sensor_type","location","unit","manufacturer","model","installation_date","calibration_due","min_threshold","max_threshold","is_active"
+1,"SEN-Pump-Station-PRE-001","pressure","Pump-Station","psi","Yokogawa","MOD-721","2024-09-11","2026-08-09",50.0,300.0,False
+2,"SEN-Wellhead-B-VIB-002","vibration","Wellhead-B","mm/s","Siemens","MOD-473","2021-03-31","2026-06-04",0.1,2.0,True
+3,"SEN-Storage-Tank-1-PRE-003","pressure","Storage-Tank-1","psi","Honeywell","MOD-456","2021-07-10","2027-01-06",50.0,300.0,True
+4,"SEN-Wellhead-B-VIB-004","vibration","Wellhead-B","mm/s","Yokogawa","MOD-702","2024-08-05","2026-12-14",0.1,2.0,True
+5,"SEN-Wellhead-A-FLO-005","flow_rate","Wellhead-A","m³/h","Emerson","MOD-696","2021-10-28","2027-02-06",10.0,100.0,True
+6,"SEN-Control-Room-PRE-006","pressure","Control-Room","psi","ABB","MOD-500","2022-10-25","2027-02-08",50.0,300.0,False
+7,"SEN-Pipeline-Inlet-TEM-007","temperature","Pipeline-Inlet","°C","Emerson","MOD-906","2023-11-19","2026-07-05",20.0,120.0,True
+8,"SEN-Pipeline-Inlet-LEV-008","level","Pipeline-Inlet","m","Siemens","MOD-607","2022-03-20","2026-07-03",1.0,10.0,True
+9,"SEN-Control-Room-FLO-009","flow_rate","Control-Room","m³/h","Siemens","MOD-569","2022-06-30","2027-01-01",10.0,100.0,False
+10,"SEN-Wellhead-A-LEV-010","level","Wellhead-A","m","Emerson","MOD-186","2023-04-25","2026-07-21",1.0,10.0,True
+11,"SEN-Pipeline-Inlet-VIB-011","vibration","Pipeline-Inlet","mm/s","Siemens","MOD-694","2021-11-08","2026-10-17",0.1,2.0,True
+12,"SEN-Wellhead-B-VIB-012","vibration","Wellhead-B","mm/s","ABB","MOD-754","2024-04-19","2026-07-07",0.1,2.0,True
+13,"SEN-Pump-Station-PRE-013","pressure","Pump-Station","psi","ABB","MOD-199","2024-01-20","2026-07-27",50.0,300.0,True
+14,"SEN-Pipeline-Inlet-PRE-014","pressure","Pipeline-Inlet","psi","Honeywell","MOD-682","2022-02-18","2026-03-24",50.0,300.0,True
+15,"SEN-Pipeline-Outlet-FLO-015","flow_rate","Pipeline-Outlet","m³/h","Yokogawa","MOD-480","2021-07-05","2026-11-30",10.0,100.0,True

@@ -1,0 +1,16 @@
+# Data Processing
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Database
+psycopg2-binary>=2.9.9
+sqlalchemy>=2.0.23
+
+# Data Generation
+faker>=20.1.0
+
+# Environment
+python-dotenv>=1.0.0
+
+# Utils
+tqdm>=4.66.1
