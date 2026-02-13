@@ -1,4 +1,7 @@
+version: '3.8'
+
 services:
+  # --- DATABASE SECTION ---
   postgres:
     image: timescale/timescaledb:latest-pg15
     container_name: sensor-postgres
@@ -35,9 +38,120 @@ services:
       postgres:
         condition: service_healthy
 
+  # --- AIRFLOW BACKEND SECTION ---
+  postgres-airflow:
+    image: postgres:15-alpine
+    container_name: airflow-postgres
+    environment: 
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    volumes:
+      - airflow_postgres_data:/var/lib/postgresql/data
+    networks:
+      - sensor-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: airflow-redis
+    networks:
+      - sensor-network
+
+  # --- AIRFLOW CORE SECTION ---
+  airflow-webserver:
+    image: apache/airflow:2.7.3
+    container_name: airflow-webserver
+    restart: always
+    depends_on:
+      postgres-airflow:
+        condition: service_started
+      redis:
+        condition: service_started
+    environment: &airflow-common-env
+      AIRFLOW__CORE__EXECUTOR: CeleryExecutor
+      _PIP_ADDITIONAL_REQUIREMENTS: faker
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
+      AIRFLOW__CELERY__RESULT_BACKEND: db+postgresql://airflow:airflow@postgres-airflow/airflow
+      AIRFLOW__CELERY__BROKER_URL: redis://redis:6379/0
+      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
+      AIRFLOW__API__AUTH_BACKENDS: 'airflow.api.auth.backend.basic_auth'
+      _AIRFLOW_DB_UPGRADE: 'true'
+      _AIRFLOW_WWW_USER_CREATE: 'true'
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: admin
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ../logs:/opt/airflow/logs
+      - ../plugins:/opt/airflow/plugins
+      - ../data:/opt/airflow/data
+      - ../src:/opt/airflow/src
+    ports:
+      - "8080:8080"
+    command: >
+      bash -c "airflow db init && airflow users create --username admin --firstname Admin --lastname User --role Admin --email admin@example.com --password admin && airflow webserver"
+    networks:
+      - sensor-network
+
+  airflow-scheduler:
+    image: apache/airflow:2.7.3
+    container_name: airflow-scheduler
+    restart: always
+    depends_on:
+      airflow-webserver:
+        condition: service_started
+    environment: *airflow-common-env 
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ../logs:/opt/airflow/logs
+      - ../plugins:/opt/airflow/plugins
+      - ../data:/opt/airflow/data
+      - ../src:/opt/airflow/src
+    command: scheduler
+    networks:
+      - sensor-network
+
+  airflow-worker:
+    image: apache/airflow:2.7.3
+    container_name: airflow-worker
+    restart: always
+    depends_on:
+      airflow-scheduler:
+        condition: service_started
+    environment: 
+      <<: *airflow-common-env
+      _PIP_ADDITIONAL_REQUIREMENTS: "faker pandas sqlalchemy psycopg2-binary scipy"
+    volumes:
+      - ../dags:/opt/airflow/dags
+      - ../logs:/opt/airflow/logs
+      - ../plugins:/opt/airflow/plugins
+      - ../data:/opt/airflow/data
+      - ../src:/opt/airflow/src
+    command: celery worker
+    networks:
+      - sensor-network
+
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: sensor-grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
+      - GF_USERS_ALLOW_SIGN_UP=false
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    networks:
+      - sensor-network
+    depends_on:
+      - postgres
 volumes:
   postgres_data:
   pgadmin_data:
+  airflow_postgres_data:
+  grafana_data:
 
 networks:
   sensor-network:

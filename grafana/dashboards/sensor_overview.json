@@ -1,0 +1,199 @@
+{
+    "dashboards": {
+        "id": null,
+        "uid": "sensor-overview",
+        "title": "Sensor Monitoring - Overview",
+        "tags": ["sensor", "monitoring", "oil-gas"],
+        "timezone": "browser",
+        "schemaVersion": 38,
+        "version": 1,
+        "refresh": "30s",
+        "panels": [
+            {
+                "id": 1,
+                "title" : "System Health Overview",
+                "type" : "stat",
+                "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+                "targets": [{
+                    "datasource": {"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql": "SELECT COUNT(*) as active_sensors FROM sensor_schema.sensors WHERE is_active = 'TRUE';",
+                    "format": "table"
+                }],
+                "fieldConfig": {
+                    "defaults": {    
+                        "color": {"mode": "thresholds"},
+                        "mappings": [],
+                        "thresholds": {
+                            "mode": "absolute",
+                            "steps": [
+                                {"color": "red", "value": null},
+                                {"color": "green", "value": 10}
+                            ]
+                        },
+                        "unit": "short"
+                    }
+                },
+                "options": {
+                    "reduceOptions": {"values": false, "calcs": ["lastNotNull"]},
+                    "orientation": "horizontal",
+                    "textMode": "auto"
+                }
+            },
+            {
+                "id": 2,
+                "title": "Total Readings (24h)",
+                "type":"stat",
+                "gridPos": {"h":4, "w":6, "x":6, "y":0},
+                "targets": [{
+                    "datasource": {"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql":"SELECT COUNT(*) as total_readings FROM sensor_schema.readings WHERE timestamp >= NOW() - INTERVAL '24 hours';",
+                    "format":"table"
+                }],
+                "fieldConfig":{
+                    "defaults":{
+                        "color":{"mode":"pelatte-classic"},
+                        "mappings": [],
+                        "thresholds":{"mode":"absolute","steps":[]},
+                        "unit":"short"
+                    }
+                }
+            },
+            {
+                "id":3,
+                "title":"Active Alerts",
+                "type":"stat",
+                "gridPos":{"h":4, "w":6, "x":12, "y":0},
+                "targets":[{
+                    "datasource":{"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql":"SELECT COUNT(*) as active_alerts FROM sensor_schema.alerts WHERE is_acknowledged = 'FALSE' AND timestamp >= NOW() - INTERVAL '24 hours';",
+                    "format":"table"
+                }],
+                "fieldConfig":{
+                    "defaults":{
+                        "color":{"mode":"thresholds"},
+                        "mappings":[],
+                        "thresholds":{
+                            "mode":"absolute",
+                            "steps":[
+                                {"color":"green", "value":null},
+                                {"color":"yellow", "value":1},
+                                {"color":"red", "value":5}
+                            ]
+                        },
+                        "unit":"short"
+                    }
+                }
+            },
+            {
+                "id":4,
+                "title":"Temperature Trend (Last 24h)",
+                "type":"timeseries",
+                "gridPos":{"h":8, "w":12, "x":0,  "y":4},
+                "targets":[{
+                    "datasource":{"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql": "SELECT timestamp as time, value, sensor_name FROM sensor_schema.readings r JOIN sensor_schema.sensors s ON r.sensor_id = s.sensor_id WHERE s.sensor_type = 'temperature' AND timestamp >= NOW() - INTERVAL '24 hours' ORDER BY timestamp;",
+                    "format":"time_series"
+                }],
+                "fieldConfig":{
+                    "defaults":{
+                        "color":{"mode":"pelatte-classic"},
+                        "custom":{
+                            "axisLabel": "",
+                            "axisPlacement":"auto",
+                            "barAlignment":0,
+                            "drawStyle":"line",
+                            "fillOpacity":10,
+                            "gradientMode":"none",
+                            "hideFrom": {"legend":false, "tooltip":false, "viz":false},
+                            "lineInterpolation":"linear",
+                            "lineWidth": 1,
+                            "pointSize": 5,
+                            "scaleDistribution": {"type": "linear"},
+                            "showPoints":"auto",
+                            "spanNulls": false,
+                            "stacking": {"group": "A", "mode":"none"},
+                            "thresholdsStyle":{"mode": "off"}
+                        },
+                        "mappings":[],
+                        "thresholds":{"mode":"absolute", "steps":[]},
+                        "unit":"short"
+                    }
+                },
+                "options":{
+                    "legend": {"displayMode": "list", "placement": "bottom"},
+                    "tooltip": {"mode":"single"}
+                }
+            },
+            {
+                "id":5,
+                "title":"Pressure by Location",
+                "type":"timeseries",
+                "gridPos":{"h":8, "w":12, "x":12, "y":4},
+                "targets":[{
+                    "datasource":{"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql": "SELECT timestamp as time, value, location as metric FROM sensor_schema.readings r JOIN sensor_schema.sensors s ON r.sensor_id = s.sensor_id WHERE s.sensor_type = 'pressure' AND timestamp >= NOW() - INTERVAL '24 hours' ORDER BY timestamp;",
+                    "format":"time_series"
+                }],
+                "fieldConfig":{
+                    "defaults":{
+                        "color":{"mode":"pelatte-classic"},
+                        "custom":{"drawStyle":"line", "lineInterpolation":"linear"},
+                        "unit":"pressurepsi"
+                    }
+                }
+            },
+            {
+                "id":6,
+                "title":"Alert Distribution by Sensor Type",
+                "type":"piechart",
+                "gridPos":{"h":8, "w":8, "x":0, "y":12},
+                "targets":[{
+                    "datasource":{"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql":"SELECT s.sensor_type, COUNT(*) as alert_count FROM sensor_schema.readings r JOIN sensor_schema.sensors s ON r.sensor_id = s.sensor_id WHERE r.status  != 'NORMAL' AND r.timestamp >= NOW() - INTERVAL '24 hours' GROUP BY s.sensor_type ORDER BY s.sensor_type;",
+                    "format":"table"
+                }],
+                "fieldConfig":{
+                    "defaults":{ 
+                        "color":{"mode":"pelatte-classic"},
+                        "mappings":[]
+                    }
+                },
+                "options":{
+                    "pieType": "pie",
+                    "displayLabels":["name", "percent"],
+                    "legend":{"displayMode":"list", "placement":"right"}
+                }
+            },
+            {
+                "id":7,
+                "title":"Recent Anomalies",
+                "type":"table",
+                "gridPos":{"h":8, "w":16, "x":8, "y":12},
+                "targets":[{
+                    "datasource":{"type":"postgres", "uid":"PostgreSQL"},
+                    "rawSql":"SELECT r.timestamp, s.sensor_name, s.sensor_type, s.location, r.value, r.unit, r.status FROM sensor_schema.readings r JOIN sensor_schema.sensors s ON r.sensor_id = s.sensor_id WHERE r.is_anomaly = TRUE ORDER BY r.timestamp DESC LIMIT 20;",
+                    "format":"table"
+                }],
+                "fieldConfig":{
+                    "defaults":{
+                        "color":{"mode":"thresholds"},
+                        "custom":{"align":"auto"},
+                        "mappings":[],
+                        "thresholds":{"mode":"absolute", "steps":[]}
+                    }
+                },
+                "options":{
+                    "showHeader": true,
+                    "frameIndex": 0
+                }
+            }
+        ],
+        "time": {"from": "now-24h", "to": "now"},
+        "timepicker":{
+            "refresh_intervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"],
+            "time_options": ["5m", "15m", "1h", "6h", "12h", "24h", "2d", "7d", "30d"]
+        }
+    },
+    "overwrite":true
+
+}

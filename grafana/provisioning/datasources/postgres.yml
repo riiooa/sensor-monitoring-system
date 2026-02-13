@@ -1,0 +1,15 @@
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL
+    type: postgres
+    access: proxy
+    url: postgres:5432 # Host name di docker-compose
+    user: sensor_admin
+    database: sensor_db
+    secureJsonData:
+      password: sensor_password
+    jsonData:
+      sslmode: 'disable'
+      postgresVersion: 15
+      timescaledb: false

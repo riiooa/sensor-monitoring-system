@@ -27,8 +27,8 @@ class SensorETL:
     def __init__(self):
         """Initialization ETL with database connection"""
         self.db_config = {
-            'host' : '127.0.0.1',
-            'port' : '5434',
+            'host' : 'postgres',
+            'port' : '5432',
             'database' : 'sensor_db',
             'user' : 'sensor_admin',
             'password' : 'sensor_password'
@@ -40,7 +40,7 @@ class SensorETL:
             f"{self.db_config['port']}/{self.db_config['database']}"
         )
 
-        self.data_dir = Path('data/raw')
+        self.data_dir = Path('/opt/airflow/data/raw')
 
     def create_engine(self):
         """Create SQLAlchemy engine"""

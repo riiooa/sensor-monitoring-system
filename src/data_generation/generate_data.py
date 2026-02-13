@@ -2,9 +2,7 @@
 Sensor Data Generation Script
 """
 
-from ast import pattern
-from operator import index, is_
-from tkinter.messagebox import RETRY
+# from operator import index, is_
 import pandas as pd
 import numpy as np
 from faker import Faker
@@ -20,7 +18,7 @@ class SensorDataGenerator:
         self.num_readings = num_readings
 
         # Sensor configurations for oil & gas industry
-        self.sensor_types = ['temperature, ' 'pressure', 'flow_rate', 'vibration', 'level']
+        self.sensor_types = ['temperature',  'pressure', 'flow_rate', 'vibration', 'level']
         self.units = {
             'temperature': '°C',
             'pressure': 'psi',
@@ -62,7 +60,7 @@ class SensorDataGenerator:
                 'unit' : self.units[sensor_type],
                 'manufacturer' : random.choice(['Siemens', 'Emerson', 'Honeywell', 'ABB', 'Yokogawa']),
                 'model' : f'MDD-{random.randint(100, 999)}',
-                'installation_date' : self.faker.date_between(start_date='-5', end_date='-1y'),
+                'installation_date' : self.faker.date_between(start_date='-5y', end_date='-1y'),
                 'calibration_due' : self.faker.date_between(start_date='today', end_date='+1y'),
                 'min_threshold' : self.normal_range[sensor_type][0],
                 'max_threshold' : self.normal_range[sensor_type][1],
@@ -188,7 +186,7 @@ class SensorDataGenerator:
         print(f"Time Range: {readings_df['timestamp'].min()} to {readings_df['timestamp'].max()}")
 
         print("\n Reading Status Distribution:")
-        status_counts = readings_df['status'].value_count()
+        status_counts = readings_df['status'].value_counts()
         for status, count in status_counts.items():
             percentage = (count / len(readings_df)) * 100
             print(f" • {status}: {count:,} ({percentage:.1f}%)")
@@ -205,7 +203,7 @@ class SensorDataGenerator:
                 avg_value = type_readings['value'].mean()
                 min_value = type_readings['value'].min()
                 max_value = type_readings['value'].max()
-                print(f" • {sensor_type}: Avg={avg_value:2.f}, Min={min_value:.2f}, Max={max_value:.2f}")
+                print(f" • {sensor_type}: Avg={avg_value:.2f}, Min={min_value:.2f}, Max={max_value:.2f}")
 
 
 def main():
